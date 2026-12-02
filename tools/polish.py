@@ -138,19 +138,18 @@ def polish_video(key, o, src: Path, dst: Path):
              "-vf", f"vidstabdetect=shakiness=6:accuracy=15:result={trf}", "-f", "null", "-"])
         pre.append(f"vidstabtransform=input={trf}:smoothing=18:optzoom=1:zoomspeed=0.2:interpol=bicubic")
     fps_out = info["fps"]
+    interp = ""
     if o.get("slowmo"):
         if info["fps"] >= 50:
             print(f"  [{key}] source already {info['fps']:.0f} fps - no interpolation needed")
         else:
-            pre.append("minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1")
+            # interpolate AFTER the crop/scale: 1080x1920 is ~4x cheaper than 4K
+            interp = ",minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
             fps_out = 60
     chain, warn = frame_chain(info, o, W, H)
     pre_s = (",".join(pre) + ",") if pre else ""
-    if ";" in chain:  # filtergraph with labels
-        vf = f"[0:v]{pre_s}{chain}[v]"
-        args = ["-filter_complex", vf, "-map", "[v]"]
-    else:
-        args = ["-vf", pre_s + chain]
+    vf = f"[0:v]{pre_s}{chain}{interp}[v]"
+    args = ["-filter_complex", vf, "-map", "[v]"]
     g = int(round(fps_out))
     run(["ffmpeg", "-y", "-v", "error", "-ss", str(t_in), "-t", str(dur), "-i", str(src), *args,
          "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p",

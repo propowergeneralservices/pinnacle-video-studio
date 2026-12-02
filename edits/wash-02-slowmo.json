@@ -1,0 +1,25 @@
+{
+  "id": "wash-02-slowmo",
+  "title": "How we wash upper floors - slow motion (licensed vendor footage)",
+  "sources": {
+    "A": { "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov", "in": 9.4, "out": 12.4, "cropX": 0.5, "slowmo": true },
+    "B": { "file": "inbox/wash-01/20260806-vid-demo-site-stock_V1-0018.mp4", "in": 0.5, "out": 3.8, "cropX": 0.42 },
+    "C": { "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov", "in": 48.2, "out": 51.0, "cropX": 0.47, "slowmo": true },
+    "D": { "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov", "in": 90.2, "out": 94.5, "cropX": 0.45 }
+  },
+  "shots": [
+    { "type": "clip", "src": "A", "from": 0.3, "dur": 3.4, "speed": 0.5, "zoom": [1.0, 1.07] },
+    { "type": "clip", "src": "B", "from": 0.0, "dur": 2.6, "ramp": [{ "dur": 0.9, "speed": 1.0 }, { "dur": 1.7, "speed": 0.4 }], "zoom": [1.0, 1.05] },
+    { "type": "clip", "src": "C", "from": 0.2, "dur": 2.8, "speed": 0.6, "zoom": [1.06, 1.0] },
+    { "type": "clip", "src": "D", "from": 0.2, "dur": 3.0, "ramp": [{ "dur": 1.0, "speed": 1.0 }, { "dur": 2.0, "speed": 0.6 }], "zoom": [1.0, 1.04] },
+    { "type": "end", "dur": 3.4 }
+  ],
+  "texts": [
+    { "style": "hook", "text": "How we wash\n[upper floors].", "start": 0.0, "dur": 3.2 },
+    { "style": "tag", "text": "Upper floors, [no lift]", "start": 8.9, "dur": 2.6 }
+  ],
+  "hud": true,
+  "logoBug": true,
+  "sweep": true,
+  "cover": 1.5
+}

@@ -10,8 +10,10 @@ Read README.md first. Workflow decisions made by the owner (Dec 2, 2026):
   Render muted.
 - No auto-posting. Deliver MP4 + cover PNG for the owner to post.
 - CTA on the end card: "Request a quote · 651-381-1281 · pinnacledroneservicesllc.com" (approved).
-- The "sherpa-*" photos on the website may be manufacturer images. Don't use them unless the owner
-  confirms they're Pinnacle's work.
+- Footage rights (owner, Dec 2 2026): the wash-01 Drive batch (Sherpa loop, demo-site-stock, pilot POV,
+  sherpa/demosite/exterior-cleaning photos) is unbranded vendor marketing material, licensed for
+  Pinnacle's marketing but NOT Pinnacle's own jobs. Describe the service ("how we wash"), never claim
+  a specific job, building, client or result as Pinnacle's. No fake before/after.
 
 Per video:
 1. Ingest.
