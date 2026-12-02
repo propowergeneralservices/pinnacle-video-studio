@@ -1,0 +1,27 @@
+{
+  "id": "_site-test",
+  "title": "ENGINE TEST ONLY - built from website media, not a deliverable",
+  "sources": {
+    "H1": { "file": "inbox/_site-test/home-hero.mp4", "in": 0, "out": 10, "fit": "cover", "cropX": 0.62, "stabilize": true },
+    "H2": { "file": "inbox/_site-test/home-hero.mp4", "in": 4, "out": 10, "fit": "frame", "slowmo": true },
+    "P1": { "file": "inbox/_site-test/sherpa-facade.jpg", "cropX": 0.4 },
+    "P2": { "file": "inbox/_site-test/sherpa-glass-wall.jpg", "cropX": 0.45 },
+    "P3": { "file": "inbox/_site-test/sherpa-window.jpg", "cropX": 0.5 }
+  },
+  "shots": [
+    { "type": "clip", "src": "H1", "from": 0.5, "dur": 2.8, "zoom": [1.0, 1.08] },
+    { "type": "photo", "src": "P2", "dur": 2.0, "zoom": [1.12, 1.02], "punch": true },
+    { "type": "compare", "before": { "src": "P1" }, "after": { "src": "P3" }, "dur": 3.0, "labels": ["TEST A", "TEST B"] },
+    { "type": "clip", "src": "H2", "from": 0, "dur": 3.0, "ramp": [{ "dur": 1.0, "speed": 2.0 }, { "dur": 2.0, "speed": 0.5 }], "zoom": [1.0, 1.05] },
+    { "type": "end", "dur": 3.4 }
+  ],
+  "texts": [
+    { "style": "hook", "text": "No lift.\nNo [rope crew].", "start": 0.0, "dur": 2.7 },
+    { "style": "tag", "text": "Tethered drone wash", "start": 3.0, "dur": 1.7 },
+    { "style": "tag", "text": "FAA Part 107 [certified]", "start": 8.2, "dur": 2.3 }
+  ],
+  "hud": true,
+  "logoBug": true,
+  "sweep": true,
+  "cover": 0.6
+}

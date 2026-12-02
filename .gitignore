@@ -1,0 +1,7 @@
+inbox/
+library/
+out/
+models/
+studio/node_modules/
+studio/public/clips/
+studio/build/
