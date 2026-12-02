@@ -169,16 +169,18 @@ def label(img, text, sub=None):
 
 
 def tile(images, cols, cell_w=360):
-    cells = []
-    for im in images:
-        h, w = im.shape[:2]
-        cells.append(cv2.resize(im, (cell_w, int(h * cell_w / w))))
-    cell_h = max(c.shape[0] for c in cells)
-    rows = math.ceil(len(cells) / cols)
+    """Fixed-size cells (letterboxed) so one tall photo can't blow up a whole row."""
+    cell_h = int(cell_w * 0.62)
+    rows = math.ceil(len(images) / cols)
     sheet = np.full((rows * cell_h, cols * cell_w, 3), 10, np.uint8)
-    for i, c in enumerate(cells):
-        r, k = divmod(i, cols)
-        sheet[r * cell_h:r * cell_h + c.shape[0], k * cell_w:(k + 1) * cell_w] = c
+    for i, im in enumerate(images):
+        h, w = im.shape[:2]
+        k = min(cell_w / w, cell_h / h)
+        c = cv2.resize(im, (max(1, int(w * k)), max(1, int(h * k))))
+        r, col = divmod(i, cols)
+        y0 = r * cell_h + (cell_h - c.shape[0]) // 2
+        x0 = col * cell_w + (cell_w - c.shape[1]) // 2
+        sheet[y0:y0 + c.shape[0], x0:x0 + c.shape[1]] = c
     return sheet
 
 
