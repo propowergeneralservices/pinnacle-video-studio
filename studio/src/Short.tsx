@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, Sequence, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Sequence, Solid, useVideoConfig } from "remotion";
+import { chromaticAberration } from "@remotion/effects/chromatic-aberration";
+import { zoomBlur } from "@remotion/effects/zoom-blur";
 import { C } from "./brand";
 import { fontsReady } from "./fonts";
 import { CinemaFrame, Grain, Hud, LogoBug, Sweep, Telemetry, Vignette } from "./components/Chrome";
@@ -104,6 +106,11 @@ export const Short: React.FC<Edit> = (edit) => {
           );
         return null;
       })}
+
+      {/* keeps the GPU effects pipeline warm from frame 0; otherwise the first effect use in a
+          render tab can come out black (seen at the end of shot 1) */}
+      <Solid width={4} height={4} color="#000000" style={{ position: "absolute", left: 0, top: 0, opacity: 0.01 }}
+        effects={[chromaticAberration({ amount: 0.001 }), zoomBlur({ amount: 0.01 })]} />
 
       {look === "cinema" ? (
         <Sequence name="grain">
