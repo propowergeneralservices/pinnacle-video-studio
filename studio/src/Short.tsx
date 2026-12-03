@@ -2,22 +2,27 @@ import React, { useEffect, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, Sequence, useVideoConfig } from "remotion";
 import { C } from "./brand";
 import { fontsReady } from "./fonts";
-import { Hud, LogoBug, Sweep, Vignette } from "./components/Chrome";
+import { CinemaFrame, Grain, Hud, LogoBug, Sweep, Telemetry, Vignette } from "./components/Chrome";
 import { EndCard } from "./components/EndCard";
-import { ClipView, CompareView, PhotoView } from "./components/Shots";
+import { ClipView, CompareView, FreezeView, PhotoView, SplitView } from "./components/Shots";
 import { TextLayer } from "./components/Texts";
-import { shotStarts, type Edit, type Shot } from "./types";
+import { FlashOverlay, GlitchOverlay, LeakOverlay } from "./components/Transitions";
+import { shotStarts, type Edit, type Shot, type Transition } from "./types";
 
-const ShotView: React.FC<{ edit: Edit; shot: Shot }> = ({ edit, shot }) => {
+const ShotView: React.FC<{ edit: Edit; shot: Shot; tout?: Transition }> = ({ edit, shot, tout }) => {
   switch (shot.type) {
     case "clip":
-      return <ClipView edit={edit} shot={shot} />;
+      return <ClipView edit={edit} shot={shot} tout={tout} />;
     case "photo":
-      return <PhotoView edit={edit} shot={shot} />;
+      return <PhotoView edit={edit} shot={shot} tout={tout} />;
+    case "freeze":
+      return <FreezeView edit={edit} shot={shot} tout={tout} />;
+    case "split":
+      return <SplitView edit={edit} shot={shot} tout={tout} />;
     case "compare":
       return <CompareView edit={edit} shot={shot} />;
     case "end":
-      return <EndCard headline={shot.headline} />;
+      return <EndCard headline={shot.headline} look={edit.look} />;
   }
 };
 
@@ -28,31 +33,36 @@ export const Short: React.FC<Edit> = (edit) => {
     fontsReady.then(() => continueRender(handle));
   }, [handle]);
 
+  const look = edit.look ?? "hud";
   const starts = shotStarts(edit);
   const endIdx = edit.shots.findIndex((s) => s.type === "end");
   const footageEnd = endIdx >= 0 ? starts[endIdx] : starts[starts.length - 1] + edit.shots[edit.shots.length - 1].dur;
   const f = (s: number) => Math.round(s * fps);
+  const foot = Math.max(1, f(footageEnd));
 
   return (
     <AbsoluteFill style={{ background: C.black }}>
       {edit.shots.map((shot, i) => (
         <Sequence key={`shot-${i}`} name={`${i + 1}. ${shot.type}`} from={f(starts[i])} durationInFrames={Math.max(1, f(shot.dur))} premountFor={fps}>
-          <ShotView edit={edit} shot={shot} />
+          <ShotView edit={edit} shot={shot} tout={edit.shots[i + 1]?.tin} />
         </Sequence>
       ))}
 
-      <Sequence name="vignette" durationInFrames={Math.max(1, f(footageEnd))}>
-        <Vignette />
+      <Sequence name="look" durationInFrames={foot}>
+        {look === "cinema" ? <CinemaFrame /> : <Vignette />}
       </Sequence>
-
-      {edit.hud !== false ? (
-        <Sequence name="HUD" durationInFrames={Math.max(1, f(footageEnd))}>
+      {look === "hud" ? (
+        <Sequence name="telemetry" durationInFrames={foot}>
+          <Telemetry label="PINNACLE // DRONE WASH" />
+        </Sequence>
+      ) : null}
+      {edit.hud ?? look === "hud" ? (
+        <Sequence name="HUD" durationInFrames={foot}>
           <Hud />
         </Sequence>
       ) : null}
-
-      {edit.logoBug !== false ? (
-        <Sequence name="logo bug" durationInFrames={Math.max(1, f(footageEnd))}>
+      {edit.logoBug ?? look !== "cinema" ? (
+        <Sequence name="logo bug" durationInFrames={foot}>
           <LogoBug />
         </Sequence>
       ) : null}
@@ -63,13 +73,43 @@ export const Short: React.FC<Edit> = (edit) => {
         </Sequence>
       ))}
 
-      {edit.sweep !== false
-        ? starts.slice(1).map((s, i) => (
-            <Sequence key={`sweep-${i}`} name="cut sweep" from={Math.max(0, f(s - 0.2))} durationInFrames={f(0.4)}>
+      {/* cut overlays, chosen per incoming shot */}
+      {edit.shots.map((shot, i) => {
+        if (i === 0) return null;
+        const at = starts[i];
+        const tin = shot.tin ?? (edit.sweep ? "sweep" : "cut");
+        if (tin === "leak")
+          return (
+            <Sequence key={`tr-${i}`} name="leak" from={Math.max(0, f(at - 0.45))} durationInFrames={f(0.9)}>
+              <LeakOverlay seed={i * 3} />
+            </Sequence>
+          );
+        if (tin === "flash")
+          return (
+            <Sequence key={`tr-${i}`} name="flash" from={Math.max(0, f(at - 0.15))} durationInFrames={f(0.3)}>
+              <FlashOverlay />
+            </Sequence>
+          );
+        if (tin === "glitch")
+          return (
+            <Sequence key={`tr-${i}`} name="glitch" from={Math.max(0, f(at - 0.2))} durationInFrames={f(0.4)}>
+              <GlitchOverlay />
+            </Sequence>
+          );
+        if (tin === "sweep")
+          return (
+            <Sequence key={`tr-${i}`} name="sweep" from={Math.max(0, f(at - 0.2))} durationInFrames={f(0.4)}>
               <Sweep />
             </Sequence>
-          ))
-        : null}
+          );
+        return null;
+      })}
+
+      {look === "cinema" ? (
+        <Sequence name="grain">
+          <Grain />
+        </Sequence>
+      ) : null}
     </AbsoluteFill>
   );
 };

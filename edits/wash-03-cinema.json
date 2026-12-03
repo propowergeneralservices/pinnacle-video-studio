@@ -1,0 +1,227 @@
+{
+ "id": "wash-03-cinema",
+ "title": "Cinema cut: upper floors from the ground (licensed vendor footage)",
+ "look": "cinema",
+ "cover": 10.5,
+ "sources": {
+  "wide": {
+   "file": "inbox/wash-01/20260806-vid-demo-site-stock_V1-0016.mp4",
+   "in": 0.0,
+   "out": 5.0,
+   "cropX": 0.5,
+   "grade": "natural",
+   "stabilize": true
+  },
+  "still": {
+   "file": "inbox/wash-01/photos/20260417-img-exterior-cleaning-101-april-01110.jpg",
+   "cropX": 0.45,
+   "ai": {
+    "parallax": {
+     "dur": 3.6,
+     "move": "dolly",
+     "amount": 0.55
+    }
+   }
+  },
+  "takeoff": {
+   "file": "inbox/wash-01/20260806-vid-demo-site-stock_V1-0013.mp4",
+   "in": 0.0,
+   "out": 5.5,
+   "cropX": 0.5,
+   "grade": "natural"
+  },
+  "hero": {
+   "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov",
+   "in": 27.8,
+   "out": 32.2,
+   "cropX": 0.52,
+   "slowmo": true,
+   "ai": {
+    "matte": true,
+    "dof": {
+     "from": 0.2,
+     "to": "subject"
+    }
+   }
+  },
+  "burst": {
+   "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov",
+   "in": 9.5,
+   "out": 13.5,
+   "cropX": 0.5,
+   "slowmo": true
+  },
+  "flare": {
+   "file": "inbox/wash-01/20250903-vid-Sherpa Loop For Customers v1.mov",
+   "in": 48.2,
+   "out": 52.0,
+   "cropX": 0.47,
+   "slowmo": true
+  },
+  "pov": {
+   "file": "inbox/wash-01/20260806-vid-drone-pilot-pov.mp4",
+   "in": 1.5,
+   "out": 6.5,
+   "cropX": 0.5,
+   "stabilize": true
+  },
+  "orbit": {
+   "file": "inbox/wash-01/20260806-vid-demo-site-stock_V1-0015.mp4",
+   "in": 1.0,
+   "out": 5.0,
+   "cropX": 0.5,
+   "grade": "natural"
+  }
+ },
+ "shots": [
+  {
+   "type": "clip",
+   "src": "wide",
+   "from": 0.2,
+   "dur": 3.2,
+   "zoom": [
+    1.0,
+    1.14
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "still",
+   "variant": "parallax",
+   "dur": 3.4,
+   "tin": "leak",
+   "zoom": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "takeoff",
+   "from": 0.5,
+   "dur": 3.0,
+   "tin": "leak",
+   "zoom": [
+    1.02,
+    1.1
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "hero",
+   "variant": "dof",
+   "from": 0.2,
+   "dur": 4.0,
+   "speed": 0.5,
+   "tin": "dip",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "behind": {
+    "style": "mega",
+    "text": "NO LIFT",
+    "start": 0.4,
+    "dur": 3.4,
+    "y": 330,
+    "size": 210
+   }
+  },
+  {
+   "type": "clip",
+   "src": "burst",
+   "from": 0.4,
+   "dur": 3.6,
+   "speed": 0.5,
+   "tin": "leak",
+   "zoom": [
+    1.0,
+    1.08
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "flare",
+   "from": 0.3,
+   "dur": 3.2,
+   "speed": 0.5,
+   "tin": "leak",
+   "fx": {
+    "glow": 0.55
+   },
+   "zoom": [
+    1.06,
+    1.0
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "pov",
+   "from": 0.3,
+   "dur": 3.0,
+   "tin": "dip",
+   "zoom": [
+    1.0,
+    1.06
+   ]
+  },
+  {
+   "type": "clip",
+   "src": "orbit",
+   "from": 0.2,
+   "dur": 2.6,
+   "tin": "leak",
+   "zoom": [
+    1.0,
+    1.08
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 3.6,
+   "tin": "dip"
+  }
+ ],
+ "texts": [
+  {
+   "style": "cine",
+   "text": "Upper floors\nwashed from the ground",
+   "start": 0.5,
+   "dur": 2.6,
+   "y": 1150,
+   "size": 66
+  },
+  {
+   "style": "cine",
+   "text": "Tethered drone\nwalls \u00b7 glass \u00b7 windows",
+   "start": 3.7,
+   "dur": 2.8,
+   "y": 1150,
+   "size": 66
+  },
+  {
+   "style": "cine",
+   "text": "No rope crew",
+   "start": 13.9,
+   "dur": 3.1,
+   "y": 1220,
+   "size": 66
+  },
+  {
+   "style": "cine",
+   "text": "FAA Part 107 pilot\nstays on the ground",
+   "start": 19.8,
+   "dur": 2.8,
+   "y": 1150,
+   "size": 58
+  },
+  {
+   "style": "cine",
+   "text": "Commercial\nbuilding washing",
+   "start": 23.0,
+   "dur": 2.3,
+   "y": 1150,
+   "size": 66
+  }
+ ]
+}

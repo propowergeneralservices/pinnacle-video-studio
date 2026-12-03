@@ -154,6 +154,144 @@ const Caption: React.FC<{ t: TextOverlay }> = ({ t }) => {
   );
 };
 
+/** Cinematic lower-third: light, wide-tracked, revealed through a widening clip. */
+const Cine: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.9, 0.5);
+  const k = interpolate(frame, [0, 1.0 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...EASE_OUT) });
+  const track = 0.42 - 0.12 * k;
+  const lines = t.text.split("\n");
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(2,3,6,0.6) 0%, rgba(2,3,6,0) 40%)", opacity: k * (1 - exit) }} />
+      <div style={{ position: "absolute", top: t.y ?? 1200, left: 0, right: 0, textAlign: "center", opacity: 1 - exit, filter: `blur(${exit * 8}px)` }}>
+        <div style={{ margin: "0 auto 26px", width: 220 * k, height: 2, background: `linear-gradient(90deg, transparent, ${C.sky}, transparent)` }} />
+        {lines.map((line, i) => (
+          <div
+            key={i}
+            style={{
+              fontFamily: FONT_DISPLAY,
+              fontWeight: i === 0 ? 600 : 500,
+              fontSize: (t.size ?? 58) * (i === 0 ? 1 : 0.62),
+              letterSpacing: `${track}em`,
+              textTransform: "uppercase",
+              color: i === 0 ? C.white : C.chrome,
+              textShadow: "0 2px 20px rgba(0,0,0,0.7)",
+              marginTop: i ? 14 : 0,
+              clipPath: `inset(0 ${(1 - k) * 50}% 0 ${(1 - k) * 50}%)`,
+              paddingLeft: `${track}em`,
+            }}
+          >
+            <Rich text={line} />
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** One giant word. Used as behind-the-subject text, so no backdrop. */
+const Mega: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.6, 0.35);
+  const k = interpolate(frame, [0, 0.7 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...EASE_OUT) });
+  const drift = interpolate(frame, [0, t.dur * fps], [0, 1]);
+  return (
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <div
+        style={{
+          position: "absolute",
+          top: t.y ?? 620,
+          width: 1400,
+          left: -160,
+          textAlign: "center",
+          fontFamily: FONT_DISPLAY,
+          fontWeight: 800,
+          fontSize: t.size ?? 300,
+          lineHeight: 0.9,
+          letterSpacing: "-0.02em",
+          textTransform: "uppercase",
+          whiteSpace: "pre-line",
+          color: C.white,
+          opacity: k * (1 - exit),
+          transform: `translateY(${(1 - k) * 120}px) scale(${1.0 + drift * 0.06})`,
+          textShadow: `0 10px 60px rgba(2,3,6,0.45)`,
+        }}
+      >
+        <Rich text={t.text} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Terminal typewriter with a blinking sky cursor. */
+const Type: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.2, 0.25);
+  const plain = t.text;
+  const n = Math.floor(interpolate(frame, [0, Math.min(t.dur * 0.55, plain.length * 0.045) * fps], [0, plain.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const blink = Math.floor(frame / (0.4 * fps)) % 2 === 0;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: t.y ?? 1240,
+        left: SAFE.left,
+        right: SAFE.right,
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 600,
+        fontSize: t.size ?? 52,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        color: C.white,
+        whiteSpace: "pre-line",
+        lineHeight: 1.25,
+        opacity: 1 - exit,
+        textShadow: "0 0 3px rgba(2,3,6,0.95), 0 3px 18px rgba(2,3,6,0.8)",
+      }}
+    >
+      <span style={{ color: C.sky }}>{"> "}</span>
+      {plain.slice(0, n)}
+      <span style={{ display: "inline-block", width: "0.55em", height: "0.9em", marginLeft: 6, background: C.sky, verticalAlign: "-0.1em", opacity: blink ? 1 : 0, boxShadow: `0 0 12px ${C.sky}` }} />
+    </div>
+  );
+};
+
+/** Stacked lines that slam in one after another, last line in brand blue. */
+const Stack: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.3, 0.3);
+  const lines = t.text.split("\n");
+  const gap = Math.min(0.45, (t.dur * 0.5) / Math.max(1, lines.length));
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "rgba(2,3,6,0.35)", opacity: 1 - exit }} />
+      <div style={{ position: "absolute", top: t.y ?? 640, left: SAFE.left, right: SAFE.right }}>
+        {lines.map((line, i) => {
+          const d = i * gap * fps;
+          const k = interpolate(frame, [d, d + 0.28 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...EASE_OUT) });
+          const last = i === lines.length - 1;
+          return (
+            <div
+              key={i}
+              style={{
+                fontFamily: FONT_DISPLAY,
+                fontWeight: 800,
+                fontSize: t.size ?? 112,
+                lineHeight: 1.02,
+                textTransform: "uppercase",
+                color: last ? C.sky : C.white,
+                textShadow: last ? `0 0 3px rgba(2,3,6,0.9), 0 0 40px ${C.electric}66` : "0 4px 24px rgba(0,0,0,0.6)",
+                opacity: k * (1 - exit),
+                transform: `translateX(${(1 - k) * -80}px) scale(${1.25 - 0.25 * k})`,
+                transformOrigin: "0 50%",
+              }}
+            >
+              <Rich text={line} />
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const TextLayer: React.FC<{ t: TextOverlay }> = ({ t }) => {
   switch (t.style) {
     case "hook":
@@ -162,6 +300,14 @@ export const TextLayer: React.FC<{ t: TextOverlay }> = ({ t }) => {
       return <Title t={t} />;
     case "tag":
       return <Tag t={t} />;
+    case "cine":
+      return <Cine t={t} />;
+    case "mega":
+      return <Mega t={t} />;
+    case "type":
+      return <Type t={t} />;
+    case "stack":
+      return <Stack t={t} />;
     default:
       return <Caption t={t} />;
   }

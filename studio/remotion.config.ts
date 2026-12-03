@@ -15,3 +15,6 @@ Config.setDefaultPremountInSeconds(2);
 // Cloud container: use the pre-installed headless Chromium instead of downloading one.
 Config.setBrowserExecutable(process.env.REMOTION_BROWSER ?? "/opt/pw-browsers/chromium_headless_shell");
 Config.setConcurrency(4);
+
+// GPU effects (@remotion/effects) render through software GL in the container.
+Config.setChromiumOpenGlRenderer("swiftshader");
