@@ -27,8 +27,8 @@ SCALE=1; CRF=16; NAME="$ID"
 if [[ "$MODE" == "--draft" ]]; then SCALE=0.5; CRF=26; NAME="$ID-draft"; fi
 npx remotion render src/index.ts Short "$OUT/$NAME.mp4" --props="$PROPS" \
   --codec=h264 --crf=$CRF --pixel-format=yuv420p --scale=$SCALE --muted --log=error
-FR=$(python3 -c "print(round(float('$COVER')*30))")
-npx remotion still src/index.ts Short "$OUT/$ID-cover.png" --props="$PROPS" --frame=$FR --log=error
+# cover from the rendered video (a separate still render can miss the AI cutout layer)
+ffmpeg -v error -y -ss "$COVER" -i "$OUT/$NAME.mp4" -frames:v 1 "$OUT/$ID-cover.png"
 # review sheet: one frame per second
 ffmpeg -v error -y -i "$OUT/$NAME.mp4" -vf "fps=1,scale=270:-1,tile=8x4:padding=6:color=0x020306" -frames:v 1 "$OUT/$NAME-sheet.jpg"
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/$NAME.mp4")
