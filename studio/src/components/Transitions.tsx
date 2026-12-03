@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, random, Solid, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random, Solid, useCurrentFrame, useVideoConfig } from "remotion";
 import { chromaticAberration } from "@remotion/effects/chromatic-aberration";
 import { zoomBlur } from "@remotion/effects/zoom-blur";
 import { glow } from "@remotion/effects/glow";
@@ -46,6 +46,16 @@ export const useShotTreatment = (durFrames: number, tin?: Transition, tout?: Tra
     blurPx = Math.max(blurPx, 26 * k);
   }
   if (tin === "dip") opacity *= interpolate(fromStart, [0, 0.25 * fps], [0, 1], clamp);
+  if (tin === "iris") {
+    const r = interpolate(fromStart, [0, 0.32 * fps], [0, 120], { ...clamp, easing: Easing.bezier(0.33, 0, 0.2, 1) });
+    if (r < 120) style.clipPath = `circle(${r}% at 50% 48%)`;
+  }
+  let ty = 0;
+  if (tin === "push") {
+    const k = interpolate(fromStart, [0, 0.3 * fps], [1, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+    ty = k * 1920;
+    blurPx = Math.max(blurPx, 10 * k);
+  }
   // exit
   if (tout === "glitch" && toEnd < win) {
     const k = 1 - toEnd / win;
@@ -63,13 +73,18 @@ export const useShotTreatment = (durFrames: number, tin?: Transition, tout?: Tra
     blurPx = Math.max(blurPx, 26 * k);
   }
   if (tout === "dip") opacity *= interpolate(toEnd, [0, 0.25 * fps], [0, 1], clamp);
+  if (tout === "push") {
+    const k = interpolate(toEnd, [0, 0.3 * fps], [1, 0], { ...clamp, easing: Easing.bezier(0.7, 0, 0.84, 0) });
+    ty -= k * 520;
+    opacity *= 1 - 0.5 * k;
+  }
 
   if (chroma > 0.0005) effects.push(chromaticAberration({ amount: chroma }));
   if (zb > 0.01) effects.push(zoomBlur({ amount: zb }));
   if (fx?.glow) effects.push(glow({ radius: 34, intensity: fx.glow, threshold: 0.78, color: "#ffffff" }));
   if (fx?.trail) effects.push(lightTrail({ distance: fx.trail, intensity: 0.6, threshold: 0.75 }));
 
-  style.transform = `translateX(${tx}px) scale(${scale})`;
+  style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
   if (blurPx > 0.5) style.filter = `blur(${blurPx}px)`;
   style.opacity = opacity;
   return { effects, style };

@@ -128,8 +128,7 @@
     1.0
    ],
    "reticle": {
-    "label": "TETHERED DRONE",
-    "sub": "Hose fed from the ground"
+    "label": "TETHERED DRONE"
    }
   },
   {
@@ -138,13 +137,6 @@
    "dur": 2.6,
    "tin": "flash",
    "callouts": [
-    {
-     "text": "Tethered drone",
-     "ax": 640,
-     "ay": 600,
-     "tx": 560,
-     "ty": 430
-    },
     {
      "text": "Spray wand",
      "ax": 170,
@@ -273,8 +265,8 @@
   },
   {
    "style": "caption",
-   "text": "Commercial window cleaning\nby tethered drone",
-   "start": 3.4,
+   "text": "Commercial building washing",
+   "start": 3.0,
    "dur": 2.0,
    "y": 1180
   },
@@ -296,7 +288,7 @@
   },
   {
    "style": "mega",
-   "text": "NO LIFT",
+   "text": "NO LIFT.",
    "start": 14.2,
    "dur": 2.1,
    "y": 480,
@@ -304,14 +296,14 @@
   },
   {
    "style": "type",
-   "text": "Upper floors. No lift.",
+   "text": "No rope crew.",
    "start": 16.6,
    "dur": 1.9,
    "y": 1260
   },
   {
    "style": "stack",
-   "text": "Upper floors\nNo lift\nNo rope crew.",
+   "text": "Pilot stays\non the\nground.",
    "start": 23.2,
    "dur": 2.3,
    "y": 330,

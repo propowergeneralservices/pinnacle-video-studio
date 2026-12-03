@@ -14,7 +14,7 @@ export type Source = {
 };
 
 export type Look = "cinema" | "hud" | "clean";
-export type Transition = "cut" | "leak" | "glitch" | "zoom" | "whip" | "flash" | "dip" | "sweep";
+export type Transition = "cut" | "leak" | "glitch" | "zoom" | "whip" | "flash" | "dip" | "sweep" | "iris" | "push";
 
 export type Camera = {
   zoom?: [number, number];
@@ -25,7 +25,7 @@ export type Camera = {
 export type RampStep = { dur: number; speed: number };
 
 export type TextOverlay = {
-  style: "hook" | "title" | "tag" | "caption" | "cine" | "mega" | "type" | "stack";
+  style: "hook" | "title" | "tag" | "caption" | "cine" | "mega" | "type" | "stack" | "words" | "outline";
   text: string;
   start: number;
   dur: number;
@@ -56,6 +56,8 @@ export type ClipShot = ShotBase &
     behind?: TextOverlay;
     /** lock-on reticle that follows the subject (needs ai.matte) */
     reticle?: { label: string; sub?: string };
+    /** AI spotlight: world dims, the cut-out subject glows (needs ai.matte). Shot-relative seconds. */
+    spot?: { at?: number; dur?: number };
   };
 
 export type PhotoShot = ShotBase & Camera & { type: "photo"; src: string; fx?: Fx };
@@ -63,7 +65,7 @@ export type PhotoShot = ShotBase & Camera & { type: "photo"; src: string; fx?: F
 export type Callout = { text: string; ax: number; ay: number; tx: number; ty: number };
 export type FreezeShot = ShotBase & { type: "freeze"; src: string; callouts?: Callout[]; title?: string };
 
-export type SplitShot = ShotBase & { type: "split"; panels: { src: string; from?: number; speed?: number }[] };
+export type SplitShot = ShotBase & { type: "split"; panels: { src: string; from?: number; speed?: number; variant?: string }[] };
 
 export type CompareShot = ShotBase & {
   type: "compare";

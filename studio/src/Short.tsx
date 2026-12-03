@@ -44,11 +44,16 @@ export const Short: React.FC<Edit> = (edit) => {
 
   return (
     <AbsoluteFill style={{ background: C.black }}>
-      {edit.shots.map((shot, i) => (
-        <Sequence key={`shot-${i}`} name={`${i + 1}. ${shot.type}`} from={f(starts[i])} durationInFrames={Math.max(1, f(shot.dur))} premountFor={fps}>
-          <ShotView edit={edit} shot={shot} tout={edit.shots[i + 1]?.tin} />
-        </Sequence>
-      ))}
+      {edit.shots.map((shot, i) => {
+        // iris / push reveal over the outgoing shot, so the incoming shot starts 0.3 s early
+        const o = i > 0 && (shot.tin === "iris" || shot.tin === "push") ? 0.3 : 0;
+        const s2 = o ? ({ ...shot, dur: shot.dur + o } as Shot) : shot;
+        return (
+          <Sequence key={`shot-${i}`} name={`${i + 1}. ${shot.type}`} from={f(starts[i] - o)} durationInFrames={Math.max(1, f(shot.dur + o))} premountFor={fps}>
+            <ShotView edit={edit} shot={s2} tout={edit.shots[i + 1]?.tin} />
+          </Sequence>
+        );
+      })}
 
       <Sequence name="look" durationInFrames={foot}>
         {look === "cinema" ? <CinemaFrame /> : <Vignette />}

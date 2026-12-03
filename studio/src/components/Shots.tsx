@@ -102,7 +102,7 @@ export const ClipView: React.FC<Common & { shot: ClipShot }> = ({ edit, shot, to
   const m = edit.manifest?.[shot.src];
   const srcFps = m?.fps ?? 30;
   const idx = Math.max(0, Math.min((m?.fgFrames ?? 1) - 1, Math.round(sourceTime(shot, frame / fps) * srcFps)));
-  const hasFg = !!m?.fgFrames && !!shot.behind;
+  const hasFg = !!m?.fgFrames && (!!shot.behind || !!shot.spot);
   const box = m?.track?.[idx] ?? null;
 
   // scan reveal: colourised depth pass on top, a bright scan line wipes it away top -> bottom
@@ -110,10 +110,23 @@ export const ClipView: React.FC<Common & { shot: ClipShot }> = ({ edit, shot, to
   const scanDur = (shot.scan?.dur ?? 1.1) * fps;
   const reveal = shot.scan ? interpolate(frame, [scanAt, scanAt + scanDur], [0, 100], { ...clamp, easing: Easing.bezier(...EASE_IN_OUT) }) : 100;
 
+  // spotlight: dim + desaturate the world, subject (AI matte) stays bright with a glowing outline
+  const spAt = (shot.spot?.at ?? 0.25) * fps;
+  const spDur = (shot.spot?.dur ?? shot.dur - 0.5) * fps;
+  const sp = shot.spot
+    ? Math.min(
+        interpolate(frame, [spAt, spAt + 0.35 * fps], [0, 1], { ...clamp, easing: Easing.bezier(...EASE_OUT) }),
+        interpolate(frame, [spAt + spDur - 0.3 * fps, spAt + spDur], [1, 0], clamp),
+      )
+    : 0;
+  const fgFile = staticFile(`clips/${edit.id}/${shot.src}_fg/${String(idx).padStart(5, "0")}.png`);
+
   return (
     <AbsoluteFill style={style}>
       <Camera zoom={shot.zoom} pan={shot.pan} punch={shot.punch} dur={shot.dur}>
-        <ClipVideo src={src} shot={shot} effects={effects as VideoEffects} />
+        <AbsoluteFill style={sp > 0 ? { filter: `brightness(${1 - 0.6 * sp}) saturate(${1 - 0.7 * sp}) blur(${sp * 3}px)` } : undefined}>
+          <ClipVideo src={src} shot={shot} effects={effects as VideoEffects} />
+        </AbsoluteFill>
         {shot.scan && reveal < 100 ? (
           <AbsoluteFill style={{ clipPath: `inset(${reveal}% 0 0 0)` }}>
             <ClipVideo src={staticFile(clipPath(edit, shot.src, "scan"))} shot={shot} />
@@ -129,9 +142,16 @@ export const ClipView: React.FC<Common & { shot: ClipShot }> = ({ edit, shot, to
             <TextLayer t={shot.behind} />
           </Sequence>
           <Camera zoom={shot.zoom} pan={shot.pan} punch={shot.punch} dur={shot.dur}>
-            <Img src={staticFile(`clips/${edit.id}/${shot.src}_fg/${String(idx).padStart(5, "0")}.png`)} style={fill} />
+            <Img src={fgFile} style={fill} />
           </Camera>
         </>
+      ) : null}
+      {hasFg && shot.spot && sp > 0.01 ? (
+        <Camera zoom={shot.zoom} pan={shot.pan} punch={shot.punch} dur={shot.dur}>
+          <AbsoluteFill style={{ filter: `drop-shadow(0 0 ${18 * sp}px ${C.sky})` }}>
+            <Img src={fgFile} style={fill} effects={[outline({ width: 4 * sp, color: C.sky, opacity: sp })]} />
+          </AbsoluteFill>
+        </Camera>
       ) : null}
       {shot.reticle && box ? (
         <Camera zoom={shot.zoom} pan={shot.pan} punch={shot.punch} dur={shot.dur}>
@@ -223,7 +243,7 @@ export const SplitView: React.FC<Common & { shot: SplitShot }> = ({ edit, shot, 
         return (
           <div key={i} style={{ position: "absolute", left: i * pw + 4, top: 0, width: pw - 8, height: 1920, overflow: "hidden", transform: `translateY(${(1 - k) * (i % 2 ? -1 : 1) * 1920}px)` }}>
             <div style={{ position: "absolute", left: -(1080 - pw) / 2, width: 1080, height: 1920 }}>
-              <Video src={staticFile(clipPath(edit, p.src))} muted trimBefore={Math.round((p.from ?? 0) * fps)} playbackRate={p.speed ?? 1} style={fill} objectFit="cover" />
+              <Video src={staticFile(clipPath(edit, p.src, p.variant))} muted trimBefore={Math.round((p.from ?? 0) * fps)} playbackRate={p.speed ?? 1} style={fill} objectFit="cover" />
             </div>
           </div>
         );

@@ -292,6 +292,101 @@ const Stack: React.FC<{ t: TextOverlay }> = ({ t }) => {
   );
 };
 
+/** Word-by-word pop with a small overshoot; [word] = brand blue. */
+const Words: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.2, 0.25);
+  // keep [bracketed phrases] blue across spaces
+  const lines = t.text.split("\n").map((l) => {
+    let inB = false;
+    return l.split(" ").map((w) => {
+      const start = w.includes("[");
+      if (start) inB = true;
+      const blue = inB;
+      if (w.includes("]")) inB = false;
+      return { w: w.replace(/[\[\]]/g, ""), blue: blue || start };
+    });
+  });
+  const fs = t.size ?? 104;
+  let n = 0;
+  const y = t.y ?? 360;
+  const h = lines.length * fs * 1.04;
+  return (
+    <AbsoluteFill>
+      {/* soft dark band so white + blue words read on bright sky or white walls */}
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(180deg, transparent ${y - 140}px, rgba(2,3,6,0.5) ${y - 20}px, rgba(2,3,6,0.5) ${y + h + 10}px, transparent ${y + h + 130}px)`,
+          opacity: interpolate(frame, [0, 0.2 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * (1 - exit),
+        }}
+      />
+    <div style={{ position: "absolute", top: y, left: SAFE.left, right: SAFE.right, opacity: 1 - exit, transform: `translateY(${-exit * 20}px)` }}>
+      {lines.map((ws, li) => (
+        <div key={li} style={{ display: "flex", flexWrap: "wrap", columnGap: fs * 0.26 }}>
+          {ws.map(({ w, blue }, wi) => {
+            const d = n++ * 0.11 * fps;
+            const k = interpolate(frame, [d, d + 0.22 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+            const sc = interpolate(frame, [d, d + 0.14 * fps, d + 0.26 * fps], [0.4, 1.12, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+            return (
+              <span
+                key={wi}
+                style={{
+                  display: "inline-block",
+                  fontFamily: FONT_DISPLAY,
+                  fontWeight: 800,
+                  fontSize: fs,
+                  lineHeight: 1.04,
+                  textTransform: "uppercase",
+                  color: blue ? C.sky : C.white,
+                  textShadow: blue ? `0 0 3px rgba(2,3,6,0.9), 0 0 36px ${C.electric}77` : "0 0 3px rgba(2,3,6,0.8), 0 4px 24px rgba(0,0,0,0.6)",
+                  opacity: k,
+                  transform: `scale(${sc})`,
+                  transformOrigin: "50% 80%",
+                }}
+              >
+                {w}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Hollow outline type that draws in, then fills solid. */
+const Outline: React.FC<{ t: TextOverlay }> = ({ t }) => {
+  const { frame, fps, exit } = useEnvelope(t.dur, 0.3, 0.3);
+  const draw = interpolate(frame, [0, 0.45 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...EASE_OUT) });
+  const fillK = interpolate(frame, [0.5 * fps, 0.8 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: t.y ?? 700,
+        left: SAFE.left - 20,
+        right: SAFE.right - 60,
+        textAlign: "center",
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 800,
+        fontSize: t.size ?? 170,
+        lineHeight: 0.95,
+        textTransform: "uppercase",
+        whiteSpace: "pre-line",
+        color: `rgba(250,252,254,${fillK})`,
+        WebkitTextStroke: `4px ${C.white}`,
+        letterSpacing: `${0.06 * (1 - draw)}em`,
+        clipPath: `inset(0 ${(1 - draw) * 100}% 0 0)`,
+        opacity: 1 - exit,
+        transform: `scale(${1 + exit * 0.08})`,
+        filter: `drop-shadow(0 4px 24px rgba(2,3,6,0.6))`,
+      }}
+    >
+      {t.text}
+    </div>
+  );
+};
+
 export const TextLayer: React.FC<{ t: TextOverlay }> = ({ t }) => {
   switch (t.style) {
     case "hook":
@@ -308,6 +403,10 @@ export const TextLayer: React.FC<{ t: TextOverlay }> = ({ t }) => {
       return <Type t={t} />;
     case "stack":
       return <Stack t={t} />;
+    case "words":
+      return <Words t={t} />;
+    case "outline":
+      return <Outline t={t} />;
     default:
       return <Caption t={t} />;
   }
